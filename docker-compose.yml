@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  omnicnv:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: omnicnv-converter
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - STORAGE_TTL_MINUTES=30
+      - MAX_FILE_SIZE_MB=50
+    volumes:
+      - omnicnv_storage:/app/storage/temp
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2048M
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/capabilities"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  omnicnv_storage:
+    driver: local
+
