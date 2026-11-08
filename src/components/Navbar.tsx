@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { FileCheck2 } from 'lucide-react';
+import Image from 'next/image';
+import logo from '../../logo.png';
 import { APP_CONFIG } from '@/lib/config';
 
 export function Navbar() {
@@ -7,7 +8,7 @@ export function Navbar() {
     <header className="site-header">
       <div className="site-header-inner">
         <Link href="/" className="brand-lockup" aria-label={`${APP_CONFIG.brandName} home`}>
-          <span className="brand-mark"><FileCheck2 size={19} strokeWidth={2.2} /></span>
+          <Image src={logo} alt="" width={40} height={40} className="brand-logo" priority />
           <span className="brand-name">{APP_CONFIG.brandName}<small>FILE WORKSPACE</small></span>
         </Link>
       </div>

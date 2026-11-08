@@ -2,7 +2,8 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { FileCheck2 } from 'lucide-react';
+import Image from 'next/image';
+import logo from '../../logo.png';
 import { APP_CONFIG } from '@/lib/config';
 
 export function Footer() {
@@ -12,9 +13,7 @@ export function Footer() {
         {/* Left: Brand & Guarantee */}
         <div className="flex flex-col sm:flex-row items-center gap-3 text-xs text-surface-secondary dark:text-surface-darkSecondary">
           <Link href="/" className="flex items-center gap-2 font-bold text-surface-text dark:text-surface-darkText hover:text-brand-500 transition">
-            <span className="w-6 h-6 rounded-md bg-brand-500 text-white flex items-center justify-center">
-              <FileCheck2 className="w-3.5 h-3.5" />
-            </span>
+            <Image src={logo} alt="" width={24} height={24} className="h-6 w-6 object-contain" />
             <span>{APP_CONFIG.brandName}</span>
           </Link>
           <span className="hidden sm:inline">&bull;</span>

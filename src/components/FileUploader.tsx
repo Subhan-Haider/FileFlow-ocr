@@ -80,7 +80,11 @@ export function FileUploader({
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        onClick={() => fileInputRef.current?.click()}
+        onClick={(e) => {
+          if (e.target !== fileInputRef.current) {
+            fileInputRef.current?.click();
+          }
+        }}
         className={`relative border-2 border-dashed rounded-cardLg cursor-pointer transition-all duration-150 text-center select-none ${
           compact ? 'p-6' : 'p-8 sm:p-12'
         } ${
@@ -94,6 +98,7 @@ export function FileUploader({
           type="file"
           multiple
           onChange={handleFileChange}
+          onClick={(e) => e.stopPropagation()}
           className="hidden"
           aria-label="Upload files"
         />

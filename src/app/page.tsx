@@ -19,7 +19,7 @@ export default function HomePage() {
         <p className="hero-copy">Convert and organize your files in one simple workspace.</p>
 
         <div className="upload-panel">
-          <FileUploader onFilesSelected={handleFilesSelected} />
+          <FileUploader onFilesSelected={handleFilesSelected} compact />
         </div>
 
         <section className="workflow" aria-label="How it works">

@@ -14,7 +14,7 @@ body { margin: 0; background: #fbfcfb; color: var(--ink); font-family: -apple-sy
 .site-header { height: 58px; width: 100%; background: rgba(255,255,255,.94); border-bottom: 1px solid #e9eeea; }
 .site-header-inner { width: min(1200px, calc(100% - 48px)); height: 100%; margin: 0 auto; display: flex; align-items: center; }
 .brand-lockup { display: inline-flex; align-items: center; gap: 11px; color: var(--ink); text-decoration: none; }
-.brand-mark { display: grid; place-items: center; width: 37px; height: 37px; color: white; background: #16825b; border-radius: 12px; box-shadow: 0 4px 9px #16825b24; }
+.brand-logo { display: block; width: 40px; height: 40px; object-fit: contain; }
 .brand-name { font-size: 16px; line-height: 1.05; font-weight: 750; letter-spacing: -.035em; }
 .brand-name small { display: block; margin-top: 4px; color: #89948e; font-size: 8px; font-weight: 700; letter-spacing: .16em; }
 .header-right { display: flex; align-items: center; gap: 25px; }

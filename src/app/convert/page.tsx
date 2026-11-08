@@ -857,8 +857,8 @@ function ConvertWorkspaceContent() {
 
   return (
     <div className="convert-workspace w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      {/* Top Header & Breadcrumb */}
-      <div className="convert-heading flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-surface-border dark:border-surface-darkBorder">
+      {/* Keep the workspace breadcrumb with the active file queue. */}
+      {files.length > 0 && <div className="convert-heading flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-surface-border dark:border-surface-darkBorder">
         <div>
           <div className="convert-breadcrumb flex items-center gap-2 text-xs text-surface-secondary dark:text-surface-darkSecondary mb-1 font-medium">
             <Link href="/" className="hover:text-brand-500 transition">
@@ -883,7 +883,7 @@ function ConvertWorkspaceContent() {
           </p>
         </div>
 
-      </div>
+      </div>}
 
         {/* Active Pre-Selected Tool Banner */}
         {activeToolInfo && (
@@ -956,9 +956,34 @@ function ConvertWorkspaceContent() {
 
         {/* When NO files uploaded: Show clean upload area */}
         {files.length === 0 ? (
-          <div className="space-y-4">
-            <FileUploader onFilesSelected={handleIncomingFiles} />
-          </div>
+          <section className="convert-empty-hero home-hero" aria-labelledby="convert-empty-title">
+            <h1 id="convert-empty-title">Files, <span>in flow.</span></h1>
+            <p className="hero-copy">Convert and organize your files in one simple workspace.</p>
+
+            <div className="upload-panel">
+              <FileUploader onFilesSelected={handleIncomingFiles} compact />
+            </div>
+
+            <section className="workflow" aria-label="How it works">
+              <span className="workflow-caption">THREE SIMPLE STEPS</span>
+              <div className="workflow-steps">
+                <div className="workflow-step"><span className="step-number">01</span><span>Upload a file</span></div>
+                <span className="step-connector" aria-hidden="true" />
+                <div className="workflow-step"><span className="step-number">02</span><span>Choose a format</span></div>
+                <span className="step-connector" aria-hidden="true" />
+                <div className="workflow-step"><span className="step-number">03</span><span>Download</span></div>
+              </div>
+            </section>
+
+            <section className="formats-strip" aria-label="Supported formats">
+              <span className="formats-caption">SUPPORTED FORMATS</span>
+              <div className="format-chips">
+                {['PDF', 'DOCX', 'XLSX', 'CSV', 'JPG', 'PNG', 'JSON', 'ZIP', 'MD'].map((format) => (
+                  <span className="format-chip" key={format}>{format}</span>
+                ))}
+              </div>
+            </section>
+          </section>
         ) : (
           /* When files ARE uploaded: Two-column desktop layout, clean single-column mobile */
           <div className={`convert-columns grid grid-cols-1 xl:grid-cols-12 gap-6 items-start ${selectedPreviewItem ? 'has-preview' : ''}`}>
