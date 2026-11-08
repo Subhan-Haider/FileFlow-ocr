@@ -1,11 +1,11 @@
 version: '3.8'
 
 services:
-  omnicnv:
+  FileFlow:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: omnicnv-converter
+    container_name: FileFlow-converter
     restart: unless-stopped
     ports:
       - "3000:3000"
@@ -15,7 +15,7 @@ services:
       - STORAGE_TTL_MINUTES=30
       - MAX_FILE_SIZE_MB=50
     volumes:
-      - omnicnv_storage:/app/storage/temp
+      - FileFlow_storage:/app/storage/temp
     deploy:
       resources:
         limits:
@@ -31,6 +31,6 @@ services:
       retries: 3
 
 volumes:
-  omnicnv_storage:
+  FileFlow_storage:
     driver: local
 

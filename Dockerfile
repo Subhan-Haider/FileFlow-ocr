@@ -1,4 +1,4 @@
-# Multi-stage Dockerfile for OmniCnv Online File Converter
+# Multi-stage Dockerfile for FileFlow Online File Converter
 # Includes full support for LibreOffice, Pandoc, Poppler, Tesseract OCR, and FFmpeg
 
 FROM node:20-bookworm-slim AS base

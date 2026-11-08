@@ -1,4 +1,4 @@
-# OmniCnv - Complete Online File Converter & OCR Platform
+# FileFlow - Complete Online File Converter & OCR Platform
 
 [![Next.js](https://img.shields.io/badge/Next.js-14.2-black?logo=next.js)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-blue?logo=typescript)](https://www.typescriptlang.org/)
@@ -7,7 +7,7 @@
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ed?logo=docker)](https://docker.com)
 [![License](https://img.shields.io/badge/License-MIT-purple)]()
 
-OmniCnv is an all-in-one, privacy-first online file converter and text extraction platform. It allows users to convert documents, images, spreadsheets, archives, and subtitles with automated cleanup, zero user tracking, and an interactive workspace.
+FileFlow is an all-in-one, privacy-first online file converter and text extraction platform. It allows users to convert documents, images, spreadsheets, archives, and subtitles with automated cleanup, zero user tracking, and an interactive workspace.
 
 ---
 
@@ -77,8 +77,8 @@ OmniCnv is an all-in-one, privacy-first online file converter and text extractio
 ### Installation
 ```bash
 # 1. Clone repository
-git clone https://github.com/your-username/omnicnv.git
-cd omnicnv
+git clone https://github.com/your-username/FileFlow.git
+cd FileFlow
 
 # 2. Install dependencies
 npm install
@@ -96,7 +96,7 @@ Visit [http://localhost:3000](http://localhost:3000) in your browser.
 
 ## 🐳 Docker Deployment (Full Toolchain Included)
 
-OmniCnv includes a multi-stage `Dockerfile` and `docker-compose.yml` pre-configured with:
+FileFlow includes a multi-stage `Dockerfile` and `docker-compose.yml` pre-configured with:
 - **LibreOffice headless** (office document conversion)
 - **Poppler-utils** (`pdftotext`)
 - **Tesseract OCR** with language packs
