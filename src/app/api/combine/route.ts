@@ -104,7 +104,7 @@ export async function POST(request: NextRequest) {
       }],
     });
     const combinedDocx = await Packer.toBuffer(document);
-    return new NextResponse(combinedDocx, {
+    return new NextResponse(new Uint8Array(combinedDocx), {
       headers: {
         'Content-Type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
         'Content-Disposition': 'attachment; filename="fileflow-combined.docx"',

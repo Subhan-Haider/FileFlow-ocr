@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { APP_CONFIG } from '@/lib/config';
 
@@ -18,6 +17,10 @@ export const metadata: Metadata = {
     'text diff',
     'local file converter',
   ],
+  icons: {
+    icon: '/icon.png',
+    apple: '/apple-icon.png',
+  },
   other: {
     'msvalidate.01': '6EB0377EFA86914729CD8CA0B46DE346',
   },
@@ -31,7 +34,6 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="min-h-screen flex flex-col antialiased selection:bg-brand-500 selection:text-white">
-        <Navbar />
         <main className="flex-1 flex flex-col">{children}</main>
         <Footer />
       </body>
