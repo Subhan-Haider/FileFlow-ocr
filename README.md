@@ -1,11 +1,12 @@
 # FileFlow - Complete Online File Converter & OCR Platform
 
+[![GitHub Repo](https://img.shields.io/badge/GitHub-FileFlow--ocr-181717?logo=github)](https://github.com/Subhan-Haider/FileFlow-ocr)
 [![Next.js](https://img.shields.io/badge/Next.js-14.2-black?logo=next.js)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-blue?logo=typescript)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/TailwindCSS-3.4-38bdf8?logo=tailwind-css)](https://tailwindcss.com/)
 [![Tests](https://img.shields.io/badge/Tests-20%20Passed-emerald)](https://vitest.dev/)
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ed?logo=docker)](https://docker.com)
-[![License](https://img.shields.io/badge/License-MIT-purple)]()
+[![License](https://img.shields.io/badge/License-MIT-purple)](https://github.com/Subhan-Haider/FileFlow-ocr/blob/main/LICENSE)
 
 FileFlow is an all-in-one, privacy-first online file converter and text extraction platform. It allows users to convert documents, images, spreadsheets, archives, and subtitles with automated cleanup, zero user tracking, and an interactive workspace.
 
@@ -77,8 +78,8 @@ FileFlow is an all-in-one, privacy-first online file converter and text extracti
 ### Installation
 ```bash
 # 1. Clone repository
-git clone https://github.com/your-username/FileFlow.git
-cd FileFlow
+git clone https://github.com/Subhan-Haider/FileFlow-ocr.git
+cd FileFlow-ocr
 
 # 2. Install dependencies
 npm install
