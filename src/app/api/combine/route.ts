@@ -32,7 +32,21 @@ async function readText(file: File, buffer: Buffer, suppliedText: string) {
   const extension = file.name.split('.').pop()?.toLowerCase() || '';
   if (extension === 'pdf') {
     const result = await pdfParse(buffer);
-    return result.text.trim();
+    let text = result.text.trim();
+    if (!text) {
+      const { extractImagesFromPdf } = await import('@/lib/converters/document');
+      const { performOcr } = await import('@/lib/converters/ocr');
+      const images = extractImagesFromPdf(buffer);
+      for (const img of images) {
+        try {
+          const ocrRes = await performOcr(img);
+          if (ocrRes.text.trim()) {
+            text += (text ? '\n\n' : '') + ocrRes.text.trim();
+          }
+        } catch {}
+      }
+    }
+    return text;
   }
   if (extension === 'docx') {
     const result = await mammoth.extractRawText({ buffer });

@@ -130,6 +130,50 @@ export function extractFromPptx(buffer: Buffer): string {
 }
 
 /**
+ * Extracts embedded JPEG images from PDF byte streams (common in scanned PDFs like CamScanner)
+ */
+export function extractImagesFromPdf(pdfBuffer: Buffer): Buffer[] {
+  const images: Buffer[] = [];
+  let pos = 0;
+  while (pos < pdfBuffer.length) {
+    const streamIdx = pdfBuffer.indexOf('stream', pos);
+    if (streamIdx === -1) break;
+
+    const prevChar = streamIdx > 0 ? pdfBuffer[streamIdx - 1] : 0x0A;
+    if (prevChar !== 0x0A && prevChar !== 0x0D && prevChar !== 0x20) {
+      pos = streamIdx + 6;
+      continue;
+    }
+
+    let dataStart = streamIdx + 6;
+    if (pdfBuffer[dataStart] === 0x0D && pdfBuffer[dataStart + 1] === 0x0A) {
+      dataStart += 2;
+    } else if (pdfBuffer[dataStart] === 0x0A || pdfBuffer[dataStart] === 0x0D) {
+      dataStart += 1;
+    }
+
+    const endstreamIdx = pdfBuffer.indexOf('endstream', dataStart);
+    if (endstreamIdx !== -1) {
+      let dataEnd = endstreamIdx;
+      if (pdfBuffer[dataEnd - 2] === 0x0D && pdfBuffer[dataEnd - 1] === 0x0A) {
+        dataEnd -= 2;
+      } else if (pdfBuffer[dataEnd - 1] === 0x0A || pdfBuffer[dataEnd - 1] === 0x0D) {
+        dataEnd -= 1;
+      }
+
+      const streamData = pdfBuffer.subarray(dataStart, dataEnd);
+      if (streamData.length > 1024 && streamData[0] === 0xFF && streamData[1] === 0xD8 && streamData[2] === 0xFF) {
+        images.push(streamData);
+      }
+      pos = endstreamIdx + 9;
+    } else {
+      pos = streamIdx + 6;
+    }
+  }
+  return images;
+}
+
+/**
  * Converts text or markdown to a formatted PDF buffer using PDFKit
  */
 export async function textToPdf(
@@ -348,10 +392,42 @@ export async function convertDocument(
       if (textMatches && textMatches.length > 0) {
         rawText = textMatches.map((m) => m.replace(/^[(\s]+|[)\sTjJ]+$/g, '')).join(' ');
       }
-      if (!rawText) {
-        throw new Error(err?.message || 'Failed to parse PDF document');
+    }
+
+    // If PDF contains no digital text layer (e.g. scanned document from CamScanner / phone cameras / scanner)
+    if (!rawText || rawText.trim().length === 0) {
+      try {
+        const extractedImages = extractImagesFromPdf(inputBuffer);
+        if (extractedImages.length > 0) {
+          const { performOcr } = await import('./ocr');
+          const pageTexts: string[] = [];
+          for (let i = 0; i < extractedImages.length; i++) {
+            try {
+              const ocrRes = await performOcr(extractedImages[i], options);
+              if (ocrRes.text && ocrRes.text.trim()) {
+                pageTexts.push(
+                  extractedImages.length > 1
+                    ? `--- Page ${i + 1} ---\n${ocrRes.text.trim()}`
+                    : ocrRes.text.trim()
+                );
+              }
+            } catch (ocrErr) {
+              console.warn(`OCR failed on extracted PDF image ${i + 1}:`, ocrErr);
+            }
+          }
+          if (pageTexts.length > 0) {
+            rawText = pageTexts.join('\n\n');
+          }
+        }
+      } catch (ocrExtractionErr) {
+        console.warn('Failed to extract images or run OCR on scanned PDF:', ocrExtractionErr);
       }
     }
+
+    if (!rawText || rawText.trim().length === 0) {
+      rawText = '[No readable text found in document. If this is a scanned document, please ensure the image is clear or try uploading the image directly for OCR.]';
+    }
+
     rawHtml = `<pre>${rawText.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>`;
   } else if (from === 'docx') {
     const textRes = await mammoth.extractRawText({ buffer: inputBuffer });

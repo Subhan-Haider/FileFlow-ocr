@@ -45,11 +45,25 @@ export async function POST(req: NextRequest) {
     // PDF preview
     if (ext === 'pdf') {
       const data = await pdfParse(buffer, { max: 5 }); // max first 5 pages for preview
+      let text = (data.text || '').substring(0, 10000).trim();
+      if (!text) {
+        const { extractImagesFromPdf } = await import('@/lib/converters/document');
+        const images = extractImagesFromPdf(buffer);
+        if (images.length > 0) {
+          const { performOcr } = await import('@/lib/converters/ocr');
+          try {
+            const ocrRes = await performOcr(images[0]);
+            text = ocrRes.text.trim();
+          } catch (err) {
+            console.warn('Preview OCR error:', err);
+          }
+        }
+      }
       return NextResponse.json({
         success: true,
         type: 'text',
         data: {
-          text: (data.text || '').substring(0, 10000),
+          text: text || '[Scanned PDF document - convert to TXT, DOCX, or MD to run full OCR text extraction]',
           pages: data.numpages,
         },
       });
