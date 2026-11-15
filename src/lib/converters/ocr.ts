@@ -18,23 +18,69 @@ export interface OcrResult {
 }
 
 /**
- * Preprocesses image for improved neural OCR accuracy
- * - Normalizes orientation/rotation
- * - Converts to grayscale with optimal contrast
- * - Applies slight sharpening for clean character edges
+ * Preprocesses image for improved neural OCR accuracy:
+ * - Normalizes EXIF orientation
+ * - Upscales low-DPI / mobile phone scans (optimal for Tesseract 30-40px character height)
+ * - Converts to grayscale with dynamic range contrast normalization
+ * - Applies gamma correction to eliminate grey paper shadows & background artifacts
+ * - Applies unsharp masking for crisp character contours
  */
 export async function preprocessImageForOcr(buffer: Buffer, rotate: number = 0): Promise<Buffer> {
   let pipeline = sharp(buffer);
+
   if (rotate !== 0) {
     pipeline = pipeline.rotate(rotate);
+  } else {
+    pipeline = pipeline.rotate(); // Auto-rotate by EXIF orientation
+  }
+
+  try {
+    const metadata = await pipeline.metadata();
+    const width = metadata.width || 0;
+    const height = metadata.height || 0;
+    const longestEdge = Math.max(width, height);
+
+    // If image is lower resolution (e.g. mobile photo < 1800px), upscale with Lanczos3
+    if (longestEdge > 0 && longestEdge < 1800) {
+      const scale = Math.min(2.5, 2000 / longestEdge);
+      pipeline = pipeline.resize({
+        width: Math.round(width * scale),
+        kernel: sharp.kernel.lanczos3,
+      });
+    }
+  } catch (err) {
+    console.warn('Could not read image metadata for OCR scaling:', err);
   }
 
   return await pipeline
     .grayscale()
     .normalize()
-    .sharpen({ sigma: 1, m1: 1.5, m2: 0.7 })
+    .gamma(1.15)
+    .sharpen({ sigma: 1.1, m1: 1.6, m2: 0.7 })
     .png()
     .toBuffer();
+}
+
+/**
+ * Normalizes and cleans OCR text output
+ */
+export function cleanOcrText(rawText: string): string {
+  if (!rawText) return '';
+
+  return rawText
+    // Unicode ligatures to standard characters
+    .replace(/\uFB00/g, 'ff')
+    .replace(/\uFB01/g, 'fi')
+    .replace(/\uFB02/g, 'fl')
+    .replace(/\uFB03/g, 'ffi')
+    .replace(/\uFB04/g, 'ffl')
+    .replace(/\u00ad/g, '') // Soft hyphen
+    .replace(/[\u200B-\u200D\uFEFF]/g, '') // Zero-width spaces
+    // Remove isolated single-symbol noise lines (e.g. ~ or ^ or | on empty lines)
+    .replace(/^[~^|`'"-_=+*#]{1,3}$/gm, '')
+    // Normalize excessive blank lines (max 2 consecutive newlines)
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }
 
 /**
@@ -44,6 +90,46 @@ function getLocalModelDir(): string {
   const publicModels = path.join(process.cwd(), 'public', 'models');
   if (fs.existsSync(publicModels)) return publicModels;
   return process.cwd();
+}
+
+// Managed Worker Pool for warm reuse with auto-eviction after 60s idle
+type WorkerInstance = Awaited<ReturnType<typeof createWorker>>;
+const workerPool = new Map<string, { worker: WorkerInstance; timer: NodeJS.Timeout }>();
+const WORKER_IDLE_TIMEOUT_MS = 60000;
+
+async function getOrCreateWorker(lang: string): Promise<WorkerInstance> {
+  const existing = workerPool.get(lang);
+  if (existing) {
+    clearTimeout(existing.timer);
+    existing.timer = setTimeout(() => {
+      existing.worker.terminate().catch(() => {});
+      workerPool.delete(lang);
+    }, WORKER_IDLE_TIMEOUT_MS);
+    return existing.worker;
+  }
+
+  const modelDir = getLocalModelDir();
+  const cacheDir = path.join(process.cwd(), '.cache', 'tesseract');
+
+  const worker = await createWorker(lang, 1, {
+    langPath: modelDir,
+    cachePath: cacheDir,
+  });
+
+  await worker.setParameters({
+    preserve_interword_spaces: '1',
+  });
+
+  const entry = {
+    worker,
+    timer: setTimeout(() => {
+      worker.terminate().catch(() => {});
+      workerPool.delete(lang);
+    }, WORKER_IDLE_TIMEOUT_MS),
+  };
+
+  workerPool.set(lang, entry);
+  return worker;
 }
 
 /**
@@ -60,37 +146,28 @@ export async function performOcr(
   if (onProgress) onProgress(15, 'Preprocessing image with neural filters...');
   const processed = await preprocessImageForOcr(imageBuffer, rotate);
 
-  if (onProgress) onProgress(35, `Loading 5MB Open-Source AI Model (${lang})...`);
-  const modelDir = getLocalModelDir();
-  const cacheDir = path.join(process.cwd(), '.cache', 'tesseract');
+  if (onProgress) onProgress(35, `Initializing Neural AI Engine (${lang})...`);
+  const worker = await getOrCreateWorker(lang);
 
-  const worker = await createWorker(lang, 1, {
-    langPath: modelDir,
-    cachePath: cacheDir,
-  });
+  if (onProgress) onProgress(60, 'Neural LSTM recognizing characters & layout...');
+  const result = await worker.recognize(processed);
 
-  try {
-    if (onProgress) onProgress(60, 'Neural LSTM recognizing characters & layout...');
-    const result = await worker.recognize(processed);
+  const raw = result.data.text ? result.data.text.trim() : '';
+  const text = cleanOcrText(raw);
+  const confidence = Math.round(result.data.confidence || 0);
+  const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
 
-    const text = result.data.text ? result.data.text.trim() : '';
-    const confidence = Math.round(result.data.confidence || 0);
-    const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+  if (onProgress) onProgress(100, 'AI OCR extraction complete');
 
-    if (onProgress) onProgress(100, 'AI OCR extraction complete');
-
-    return {
-      text,
-      confidence,
-      language: lang,
-      wordCount: words,
-      characterCount: text.length,
-      engine: 'Open-Source Neural LSTM AI Engine',
-      modelSize: '5.2 MB',
-    };
-  } finally {
-    await worker.terminate();
-  }
+  return {
+    text,
+    confidence,
+    language: lang,
+    wordCount: words,
+    characterCount: text.length,
+    engine: 'Open-Source Neural LSTM AI Engine',
+    modelSize: '5.2 MB',
+  };
 }
 
 /**
