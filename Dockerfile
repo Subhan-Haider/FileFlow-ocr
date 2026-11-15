@@ -43,7 +43,7 @@ RUN npm run build
 FROM base AS runner
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
-ENV PORT=3000
+ENV PORT=8080
 ENV HOSTNAME="0.0.0.0"
 
 WORKDIR /app
@@ -64,7 +64,7 @@ RUN mkdir -p /app/storage/temp/uploads /app/storage/temp/conversions && \
 
 USER nextjs
 
-EXPOSE 3000
+EXPOSE 8080
 
 CMD ["npm", "start"]
 

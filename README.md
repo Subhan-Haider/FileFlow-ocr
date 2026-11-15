@@ -91,7 +91,7 @@ npm test
 npm run dev
 ```
 
-Visit [http://localhost:3000](http://localhost:3000) in your browser.
+Visit [http://localhost:8080](http://localhost:8080) in your browser.
 
 ---
 
@@ -108,7 +108,7 @@ FileFlow includes a multi-stage `Dockerfile` and `docker-compose.yml` pre-config
 ```bash
 docker compose up -d
 ```
-Access the application at `http://localhost:3000`.
+Access the application at `http://localhost:8080`.
 
 To view container logs:
 ```bash
@@ -174,7 +174,7 @@ npm test
 Copy `.env.example` to `.env`:
 
 ```env
-PORT=3000
+PORT=8080
 STORAGE_TTL_MINUTES=30
 MAX_FILE_SIZE_MB=50
 MAX_ARCHIVE_UNCOMPRESSED_MB=150

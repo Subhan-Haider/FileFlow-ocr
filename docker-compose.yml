@@ -8,10 +8,10 @@ services:
     container_name: FileFlow-converter
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "8080:8080"
     environment:
       - NODE_ENV=production
-      - PORT=3000
+      - PORT=8080
       - STORAGE_TTL_MINUTES=30
       - MAX_FILE_SIZE_MB=50
     volumes:
@@ -25,7 +25,7 @@ services:
           cpus: '0.5'
           memory: 512M
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3000/api/capabilities"]
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/capabilities"]
       interval: 30s
       timeout: 10s
       retries: 3
